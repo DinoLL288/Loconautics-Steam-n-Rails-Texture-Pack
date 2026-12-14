@@ -3,47 +3,47 @@
 A Minecraft **1.21.1** resource pack that recolours **Create: Loconautics
 (0.1.3 BETA)** to the **Steam 'n' Rails** palette.
 
-Every block texture in Loconautics is recoloured to the nearest
-Steam 'n' Rails Locometal colour, keeping each pixel's own lightness so
-the shading, rivets and panel lines survive. The mod's dark maroon paint
-becomes Steam 'n' Rails red Locometal (`#913c43`, sampled from `railways`
-palettes/red/riveted.png); steel becomes SnR greys, brass becomes ochrum,
-and every other colour lands on its closest match in the 31-colour SnR
-palette below.
+Every block texture in Loconautics is recoloured to the Steam 'n' Rails
+Locometal colour of the **same colour**, keeping each pixel's own
+lightness so the shading, rivets and panel lines survive. Red goes to
+SnR red (`#913c43`), blue goes to SnR blue, green goes to SnR green,
+and so on — a colour never crosses families, so a green button stays
+green and amber trim stays amber. Steel becomes SnR greys, brass
+becomes ochrum, and every other colour lands on its closest match in
+the 31-colour SnR palette below.
 
-## What changes (v0.2)
+## What changes (v0.3)
 
 79 block textures — everything the mod draws in the world:
 
 - Red paint (boiler barrel, combustion engine, dashboard, analog
   controller, buffer, brakes, ball, cab controls) → SnR red
+- Blue parts (ball, control buttons, glass, fluid tanks) → SnR blue
+- Green parts (control buttons, gauges) → SnR green
+- Yellow / amber trim → SnR yellow / ochrum
 - Steel, iron and grey metal → SnR greys (gray, light gray, tuff, diorite…)
-- Brass and gold trim → ochrum / yellow
-- Every other coloured part → its nearest SnR Locometal colour
 
 Left alone on purpose: Cerisene (it's a fluid, not paint), the rat
 easter egg, GUI art, particles, items and the conductor's hat.
 
-## Colour variants
+## Blue variant
 
-The pack ships in red by default, but the painted parts can be any
-SnR Locometal colour. Rebuild it with:
-
-```sh
-python3 scripts/recolour.py --paint-colour light_blue
-```
-
-That regenerates the pack in light blue (`--paint-colour` takes any
-colour from the palette table above). The light blue variant is also
-attached to the [v0.2 release](https://github.com/DinoLL288/Loconautics-Steam-n-Rails-Texture-Pack/releases/tag/v0.2)
-as `Loconautics-Steam-n-Rails-Light-Blue-v0.2.zip` — just drop it in
-`resourcepacks/` like the red one. Everything except the paint colour
-is identical between variants.
+The pack ships in red by default, but if your train is built from SnR
+blue parts, use the blue variant instead: the painted parts are SnR
+blue (`#486682`) — the same blue as a SnR blue boiler — and everything
+else maps like-for-like exactly as above. It's attached to the
+[v0.3 release](https://github.com/DinoLL288/Loconautics-Steam-n-Rails-Texture-Pack/releases/tag/v0.3)
+as `Loconautics-Steam-n-Rails-Blue-v0.3.zip`. Any other paint colour can
+be built with `python3 scripts/recolour.py --paint-colour <colour>`.
 
 ## Changelog
 
+- v0.3 — like-for-like: every colour now maps to its own SnR colour
+  (blue to blue, green to green), never across families. Blue variant
+  added, in SnR blue to match a SnR blue boiler.
 - v0.2 — all colours: every block texture mapped to the SnR palette,
-  not just the red paint. Light blue variant added.
+  not just the red paint. (The light blue variant was the wrong shade —
+  SnR light blue, not SnR blue — and was removed.)
 - v0.1 — red paint only (21 textures).
 
 ## Install

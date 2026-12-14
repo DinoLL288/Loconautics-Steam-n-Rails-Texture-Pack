@@ -5,20 +5,22 @@ Reads the original Loconautics textures from ../research/loco (extracted
 from loconautics-0.1.3BETA.jar, not committed) and writes recoloured copies
 into the pack's assets/loconautics/textures/ tree.
 
-Method: every pixel of every block texture is moved to the nearest
-Steam 'n' Rails Locometal colour (sampled below from railways
-palettes/<colour>/riveted.png), keeping the pixel's own lightness so
-shading, rivets and panel lines survive:
+Method: every pixel of every block texture is moved to the Steam 'n'
+Rails Locometal colour of the SAME colour, keeping the pixel's own
+lightness so shading, rivets and panel lines survive:
 
-- Painted parts go to the chosen SnR paint colour (--paint-colour, default
-  red #913c43 — the mod's signature paint). The paint's lightness is scaled
-  around the target colour's own lightness, so a light paint (light blue)
-  stays light and a dark paint (maroon) stays dark.
-- Every other colour snaps to the nearest SnR palette colour by hue (or by
-  lightness, for greys), keeping the pixel's lightness.
+- Red paint goes to SnR red (#913c43) — the mod's signature paint. The
+  paint's lightness is scaled around SnR red's own lightness.
+- Every other colour snaps to the nearest SnR palette colour in its own
+  hue family — blue to blue, green to green, yellow to yellow, and so on.
+  A colour never crosses families: a green button stays green, an amber
+  trim stays amber, never red or teal.
 
-Usage: python3 scripts/recolour.py [--paint-colour light_blue]
-       [--out-dir ../variants/light-blue/assets/loconautics/textures]
+Usage: python3 scripts/recolour.py [--paint-colour blue]
+
+The paint colour defaults to red (like-for-like). --paint-colour rebuilds
+the pack with the painted parts in a different SnR colour instead — for
+example blue, to match a train built from SnR blue parts.
 
 Left alone on purpose: Cerisene (a fluid, not paint), the rat easter egg,
 GUI art, particles and items (including the conductor's hat).
@@ -67,18 +69,37 @@ for _name, (_r, _g, _b) in SNR_PALETTE.items():
 GREYS = ["black", "scorchia", "netherite", "gray", "tuff",
          "light_gray", "diorite", "limestone", "white"]
 
-# The paint colour is chosen at run time (--paint-colour). Its hue and
-# saturation are applied flat, and its lightness is the anchor: a pixel's
-# lightness is scaled by (target lightness / family's mean lightness), so
-# the paint keeps its shading while sitting at the target's brightness.
+# The paint colour defaults to SnR red. Its hue and saturation are applied
+# flat, and its lightness is the anchor: a pixel's lightness is scaled by
+# (target lightness / family's mean lightness), so the paint keeps its
+# shading while sitting at the target's brightness.
 
 # Block textures that are not paint: a fluid and an easter egg.
 SKIP_PREFIXES = ("block/cerisene/", "block/important/")
 
 
 def is_red_paint(r, g, b):
+    # The mod's maroon paint spans hue 330-358. Keep the rule tight (340+
+    # or 0-5) so amber/orange trim at hue 10-30 is not dragged into red.
     h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
-    return (h * 360 >= 330 or h * 360 <= 15) and s > 0.25 and v > 0.05
+    return (h * 360 >= 340 or h * 360 <= 5) and s > 0.25 and v > 0.05
+
+
+# Hue families: a pixel may only map to a SnR colour in its own family,
+# so colours never cross — blue stays blue, green stays green.
+# Each band is (low, high, [palette colours]); the red band wraps 360.
+FAMILIES = [
+    (330, 372, ["red", "maroon", "vermilion"]),
+    (12, 45, ["orange", "yellow", "ochrum", "granite", "dripstone",
+              "brown"]),
+    (45, 70, ["yellow", "chartreuse", "lime"]),
+    (70, 160, ["green", "lime", "olive_green", "pine_green",
+               "chartreuse"]),
+    (160, 200, ["turquoise", "sea_green", "cyan", "light_blue"]),
+    (200, 250, ["blue", "royal_blue", "light_blue", "cyan"]),
+    (250, 290, ["purple", "magenta"]),
+    (290, 330, ["pink", "magenta", "maroon"]),
+]
 
 
 class Paint:
@@ -100,7 +121,8 @@ class Paint:
 
 
 def nearest_palette(h, s, lightness):
-    """Nearest SnR colour by hue (greys by lightness). Returns (h, s)."""
+    """Nearest SnR colour in the pixel's own hue family (greys by
+    lightness). Returns (h, s)."""
     if s < 0.08:
         best, best_d = None, 1e9
         for name in GREYS:
@@ -109,10 +131,18 @@ def nearest_palette(h, s, lightness):
             if d < best_d:
                 best, best_d = (_h, _s), d
         return best
+    candidates = None
+    for lo, hi, names in FAMILIES:
+        if lo <= h < hi or (hi > 360 and h < hi - 360):
+            candidates = names
+            break
+    if candidates is None:
+        candidates = list(SNR_PALETTE)
     best, best_d = None, 1e9
-    for name, (ph, ps, _pl) in PALETTE_HSL.items():
+    for name in candidates:
+        ph, ps, _pl = PALETTE_HSL[name]
         dh = min(abs(ph - h), 360 - abs(ph - h))
-        d = dh + 120 * abs(ps - s)
+        d = dh + 30 * abs(ps - s)
         if d < best_d:
             best, best_d = (ph, ps), d
     return best
