@@ -14,6 +14,20 @@ cd mod
 The jar lands at `build/libs/loconautics-snr-0.5.jar`. Copy it into
 `.minecraft/mods/` alongside `loconautics-0.1.3BETA.jar`.
 
+That builds the red version. For any other colour:
+
+```sh
+cd mod
+./build-colour.sh blue
+```
+
+That swaps in that colour's textures from `../variants/<colour>/` and
+builds the same jar. All 32 SnR colours work: black, blue, brown,
+chartreuse, cyan, diorite, dripstone, granite, gray, green, light_blue,
+light_gray, lime, limestone, magenta, maroon, netherite, ochrum,
+olive_green, orange, pine_green, pink, purple, red, royal_blue,
+scorchia, sea_green, tuff, turquoise, vermilion, white, yellow.
+
 Gradle downloads Java 21 itself if the Mac only has Java 17 (see
 `gradle.properties`).
 
