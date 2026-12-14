@@ -3,22 +3,32 @@
 A Minecraft **1.21.1** resource pack that recolours **Create: Loconautics
 (0.1.3 BETA)** to the **Steam 'n' Rails** palette.
 
-Loconautics paints its locomotives in a dark maroon red. This pack repaints
-those parts in Steam 'n' Rails red Locometal (`#913c43`, sampled from
-`railways` palettes/red/riveted.png), keeping the shading, rivets and panel
-lines of the original textures. Steel, brass and iron parts are untouched —
-they already match Create's look.
+Every block texture in Loconautics is recoloured to the nearest
+Steam 'n' Rails Locometal colour, keeping each pixel's own lightness so
+the shading, rivets and panel lines survive. The mod's dark maroon paint
+becomes Steam 'n' Rails red Locometal (`#913c43`, sampled from `railways`
+palettes/red/riveted.png); steel becomes SnR greys, brass becomes ochrum,
+and every other colour lands on its closest match in the 31-colour SnR
+palette below.
 
-## What changes (v0.1)
+## What changes (v0.2)
 
-21 textures, all red-painted locomotive parts:
+79 block textures — everything the mod draws in the world:
 
-- Boiler barrel (red), combustion engine, dashboard, analog controller
-- Buffer, brakes, ball, and the cab control atlases (body, buttons, gauges,
-  levers, switches, valves, panels)
+- Red paint (boiler barrel, combustion engine, dashboard, analog
+  controller, buffer, brakes, ball, cab controls) → SnR red
+- Steel, iron and grey metal → SnR greys (gray, light gray, tuff, diorite…)
+- Brass and gold trim → ochrum / yellow
+- Every other coloured part → its nearest SnR Locometal colour
 
-Left alone on purpose: Cerisene (it's a fluid, not paint), GUI art, items
-and the conductor's hat.
+Left alone on purpose: Cerisene (it's a fluid, not paint), the rat
+easter egg, GUI art, particles, items and the conductor's hat.
+
+## Changelog
+
+- v0.2 — all colours: every block texture mapped to the SnR palette,
+  not just the red paint.
+- v0.1 — red paint only (21 textures).
 
 ## Install
 
