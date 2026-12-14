@@ -78,6 +78,9 @@ GREYS = ["black", "scorchia", "netherite", "gray", "tuff",
 
 # Block textures that are not paint: a fluid and an easter egg.
 SKIP_PREFIXES = ("block/cerisene/", "block/important/")
+# The boiler barrel atlas is REPLACED with SnR's real boiler textures by
+# scripts/replace_boiler.py — never recoloured, or the replacement is lost.
+SKIP_FILES = ("block/boiler/barrel/red/body_atlas.png",)
 
 
 def is_red_paint(r, g, b):
@@ -191,7 +194,7 @@ def main():
             if not f.endswith(".png"):
                 continue
             rel = os.path.relpath(os.path.join(root, f), SRC_ROOT)
-            if rel.startswith(SKIP_PREFIXES):
+            if rel.startswith(SKIP_PREFIXES) or rel in SKIP_FILES:
                 continue
             sources.append(rel)
     # Pass 1: mean lightness of the paint family, for the mean-shift paint

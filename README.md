@@ -12,12 +12,17 @@ green and amber trim stays amber. Steel becomes SnR greys, brass
 becomes ochrum, and every other colour lands on its closest match in
 the 31-colour SnR palette below.
 
-## What changes (v0.4)
+## What changes (v0.5)
 
 79 block textures — everything the mod draws in the world:
 
-- Red paint (boiler barrel, combustion engine, dashboard, analog
-  controller, buffer, brakes, ball, cab controls) → SnR red
+- **Boiler barrel: REPLACED, not recoloured.** The barrel now wears
+  Steam 'n' Rails' actual boiler textures — SnR's smokebox door on the
+  ends and SnR's boiler_side panels on the barrel — instead of
+  Loconautics' atlas with its colours changed. Same 112x176 atlas
+  layout, so the mod's models work unchanged.
+- Red paint (combustion engine, dashboard, analog controller, buffer,
+  brakes, ball, cab controls) → SnR red
 - Blue parts (ball, control buttons, glass, fluid tanks) → SnR blue
 - Green parts (control buttons, gauges) → SnR green
 - Yellow / amber trim → SnR yellow / ochrum
@@ -32,12 +37,16 @@ The pack ships in red by default, but if your train is built from SnR
 blue parts, use the blue variant instead: the painted parts are SnR
 blue (`#486682`) — the same blue as a SnR blue boiler — and everything
 else maps like-for-like exactly as above. It's attached to the
-[v0.3 release](https://github.com/DinoLL288/Loconautics-Steam-n-Rails-Texture-Pack/releases/tag/v0.4)
-as `Loconautics-Steam-n-Rails-Blue-v0.4.zip`. Any other paint colour can
+[v0.3 release](https://github.com/DinoLL288/Loconautics-Steam-n-Rails-Texture-Pack/releases/tag/v0.5)
+as `Loconautics-Steam-n-Rails-Blue-v0.5.zip`. Any other paint colour can
 be built with `python3 scripts/recolour.py --paint-colour <colour>`.
 
 ## Changelog
 
+- v0.5 — boiler texture REPLACED with SnR's real boiler textures
+  (smokebox door ends, boiler_side panels) instead of recolouring
+  Loconautics' atlas — recolouring couldn't be told apart from the
+  original maroon in game.
 - v0.4 — the paint actually lands on the SnR colour now: the paint's
   lightness is shifted so its mean matches the SnR colour's own mean,
   so the boiler is visibly SnR red (v0.3's rule was too timid — the
