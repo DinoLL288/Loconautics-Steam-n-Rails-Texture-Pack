@@ -112,6 +112,8 @@ The jar lands at `mod/build/libs/loconautics-snr-0.8.jar` — drop it in
 2. Drop the pack folder or its `.zip` into `resourcepacks/`, then enable
    **Loconautics — Steam 'n' Rails Colours** in Options → Resource Packs,
    above any other pack that touches Loconautics.
+3. Or use the mod instead of the pack: drop `loconautics-snr-0.8.jar`
+   into `.minecraft/mods/` next to Loconautics — nothing to enable.
 
 ## Rebuilding the textures
 
