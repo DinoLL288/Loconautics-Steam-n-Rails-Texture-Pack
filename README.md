@@ -12,6 +12,20 @@ green and amber trim stays amber. Steel becomes SnR greys, brass
 becomes ochrum, and every other colour lands on its closest match in
 the 31-colour SnR palette below.
 
+## What changes (v0.8) — every colour in ONE pack and ONE mod
+
+No more one zip per colour. Loconautics palette-swaps its red textures
+to **every colour by itself** — it reads the red source and maps it to
+each colour's own shade ramp when the game loads. So this pack (and the
+mod) only ever ships the **red** version, and the game makes all 16 dye
+colours plus industrial, andesite, brass, copper and zinc from it. One
+zip, one jar, every colour — including the blue boiler, the blue
+dashboard, the blue combustion engine, the blue analog controller, the
+blue buffer and the blue conductor's hat. The 32 separate colour
+variants from v0.6/v0.7 are gone; they were fighting the mod's own
+system (the game never loads a blue atlas file — it generates the blue
+sprite from the red one).
+
 ## What changes (v0.7)
 
 The firebox, safety valve and smokestack are now REPLACED too, not just
@@ -23,16 +37,6 @@ gauge shapes survive (only the flat steel inside them changes), the
 smokestack and the plain safety valve get the same treatment. The brass
 safety valve keeps its red/brass recolour. Same in every colour —
 steel is steel. Built by `scripts/replace_steel.py`.
-
-## What changes (v0.6)
-
-Same as v0.5, but now in **every SnR colour** — 32 variants, one per
-palette colour (black, blue, brown, chartreuse, cyan, diorite,
-dripstone, granite, gray, green, light blue, light gray, lime,
-limestone, magenta, maroon, netherite, ochrum, olive green, orange,
-pine green, pink, purple, red, royal blue, scorchia, sea green, tuff,
-turquoise, vermilion, white, yellow). Pick your colour's zip from the
-release. The mod builds in any colour too (`./build-colour.sh <colour>`).
 
 ## What changes (v0.5)
 
@@ -51,26 +55,39 @@ release. The mod builds in any colour too (`./build-colour.sh <colour>`).
 - Steel, iron and grey metal → SnR greys (gray, light gray, tuff, diorite…)
 
 Left alone on purpose: Cerisene (it's a fluid, not paint), the rat
-easter egg, GUI art, particles, items and the conductor's hat.
+easter egg, GUI art and particles. The conductor's hat and goggles are
+in: the hat is palette-swapped to all 16 colours, so it gets the SnR
+red treatment too.
 
-## Blue variant
+## The mod
 
-The pack ships in red by default, but if your train is built from SnR
-blue parts, use the blue variant instead: the painted parts are SnR
-blue (`#486682`) — the same blue as a SnR blue boiler — and everything
-else maps like-for-like exactly as above. It's attached to the
-[v0.3 release](https://github.com/DinoLL288/Loconautics-Steam-n-Rails-Texture-Pack/releases/tag/v0.7)
-as `Loconautics-Steam-n-Rails-Blue-v0.5.zip`. Any other paint colour can
-be built with `python3 scripts/recolour.py --paint-colour <colour>`.
+`mod/` is a NeoForge 1.21.1 mod (id `loconautics_snr`) that ships the
+same textures as the pack, so it loads automatically — no enabling a
+pack. It declares a dependency on `loconautics` with
+`ordering="AFTER"`, so its textures win over Loconautics' own. One jar,
+every colour (same palette-swap system as the pack). Build it on a
+machine where Gradle can run:
+
+```sh
+cd mod && ./gradlew build
+```
+
+The jar lands at `mod/build/libs/loconautics-snr-0.8.jar` — drop it in
+`.minecraft/mods/` next to Loconautics.
 
 ## Changelog
 
+- v0.8 — every colour in ONE pack and ONE mod: the 32 colour variants
+  are gone. Loconautics palette-swaps its red textures to all 16 dye
+  colours (plus industrial, andesite, brass, copper, zinc for the
+  boiler) by itself, so the pack/mod only ships the red version and
+  the game makes every colour from it. Conductor's hat and goggles
+  added too (the hat is palette-swapped).
 - v0.7 — firebox, safety valve and smokestack replaced with SnR's
   riveted steel (they're steel-only, no paint, so recolouring barely
   changed them).
-- v0.6 — every colour: 32 variants, one zip per SnR palette colour,
-  built by `scripts/build_variants.py`. The mod builds in any colour
-  with `mod/build-colour.sh <colour>`.
+- v0.6 — every colour: 32 variants, one zip per SnR palette colour.
+  (Removed in v0.8 — the game generates the colours itself.)
 - v0.5 — boiler texture REPLACED with SnR's real boiler textures
   (smokebox door ends, boiler_side panels) instead of recolouring
   Loconautics' atlas — recolouring couldn't be told apart from the
@@ -110,9 +127,9 @@ python3 scripts/recolour.py
 ## The Steam 'n' Rails palette
 
 Base colours sampled from `railways` `palettes/<colour>/riveted.png`
-(Steam 'n' Rails NeoForge 0.3.0-beta.2, 1.21.1). v0.1 uses `red`; other
-colours are listed here so a variant (maroon, vermilion, royal blue…)
-can be built by changing one value in `scripts/recolour.py`.
+(Steam 'n' Rails NeoForge 0.3.0-beta.2, 1.21.1). The pack uses `red`;
+the game palette-swaps that red to every other colour below by itself,
+so no variant needs building.
 
 | colour | hex | colour | hex |
 | --- | --- | --- | --- |
