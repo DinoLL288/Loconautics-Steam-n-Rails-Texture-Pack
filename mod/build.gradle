@@ -1,0 +1,34 @@
+plugins {
+    id 'java-library'
+    id 'eclipse'
+    id 'idea'
+    id 'maven-publish'
+    id 'net.neoforged.gradle.userdev' version '7.0.145'
+}
+
+version = "0.5"
+group = "com.dinoll288.loconautics_snr"
+
+base {
+    archivesName = 'loconautics-snr'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+runs {
+    client {
+        systemProperty 'minecraft.launcher.brand', 'neoforge'
+    }
+    server {
+        systemProperty 'minecraft.launcher.brand', 'neoforge'
+        programArgument '--nogui'
+    }
+}
+
+dependencies {
+    implementation "net.neoforged:neoforge:21.1.133"
+}

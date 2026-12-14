@@ -1,0 +1,31 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+
+[[mods]]
+modId="loconautics_snr"
+version="0.5"
+displayName="Loconautics: Steam 'n' Rails Colours"
+authors="DinoLL288"
+description="Recolours Create: Loconautics to the Steam 'n' Rails palette. The boiler barrel wears SnR's real boiler textures (smokebox door ends, boiler_side panels); everything else is mapped to its own SnR colour. Loads after Loconautics so these textures win."
+
+[[dependencies.loconautics_snr]]
+modId="neoforge"
+type="required"
+versionRange="[21.1,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.loconautics_snr]]
+modId="loconautics"
+type="required"
+versionRange="[0.1.3,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.loconautics_snr]]
+modId="minecraft"
+type="required"
+versionRange="[1.21,1.22)"
+ordering="NONE"
+side="BOTH"
