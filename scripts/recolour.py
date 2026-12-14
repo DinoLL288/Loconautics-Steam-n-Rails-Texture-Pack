@@ -10,13 +10,20 @@ Steam 'n' Rails Locometal colour (sampled below from railways
 palettes/<colour>/riveted.png), keeping the pixel's own lightness so
 shading, rivets and panel lines survive:
 
-- Red-painted parts go to SnR red (#913c43) — the mod's signature paint.
+- Painted parts go to the chosen SnR paint colour (--paint-colour, default
+  red #913c43 — the mod's signature paint). The paint's lightness is scaled
+  around the target colour's own lightness, so a light paint (light blue)
+  stays light and a dark paint (maroon) stays dark.
 - Every other colour snaps to the nearest SnR palette colour by hue (or by
   lightness, for greys), keeping the pixel's lightness.
+
+Usage: python3 scripts/recolour.py [--paint-colour light_blue]
+       [--out-dir ../variants/light-blue/assets/loconautics/textures]
 
 Left alone on purpose: Cerisene (a fluid, not paint), the rat easter egg,
 GUI art, particles and items (including the conductor's hat).
 """
+import argparse
 import colorsys
 import os
 import sys
@@ -26,7 +33,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PACK_ROOT = os.path.dirname(HERE)
 SRC_ROOT = os.path.join(PACK_ROOT, "..", "research", "loco",
                         "assets", "loconautics", "textures")
-DST_ROOT = os.path.join(PACK_ROOT, "assets", "loconautics", "textures")
+DEFAULT_DST_ROOT = os.path.join(PACK_ROOT, "assets", "loconautics",
+                                "textures")
 
 # Steam 'n' Rails Locometal base colours, sampled from
 # railways palettes/<colour>/riveted.png (Steam 'n' Rails NeoForge
@@ -59,12 +67,10 @@ for _name, (_r, _g, _b) in SNR_PALETTE.items():
 GREYS = ["black", "scorchia", "netherite", "gray", "tuff",
          "light_gray", "diorite", "limestone", "white"]
 
-# Steam 'n' Rails red, for the mod's painted parts.
-SNR_RED = SNR_PALETTE["red"]
-SNR_RED_H = PALETTE_HSL["red"][0]
-
-SAT_SCALE = 0.85   # keep it a rich red, close to SnR red's saturation
-VAL_SCALE = 1.35   # lift the dark maroon into SnR red's brightness range
+# The paint colour is chosen at run time (--paint-colour). Its hue and
+# saturation are applied flat, and its lightness is the anchor: a pixel's
+# lightness is scaled by (target lightness / family's mean lightness), so
+# the paint keeps its shading while sitting at the target's brightness.
 
 # Block textures that are not paint: a fluid and an easter egg.
 SKIP_PREFIXES = ("block/cerisene/", "block/important/")
@@ -75,12 +81,22 @@ def is_red_paint(r, g, b):
     return (h * 360 >= 330 or h * 360 <= 15) and s > 0.25 and v > 0.05
 
 
-def recolour_red(r, g, b):
-    h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
-    nr, ng, nb = colorsys.hsv_to_rgb(SNR_RED_H / 360,
-                                     min(1.0, s * SAT_SCALE),
-                                     min(1.0, v * VAL_SCALE))
-    return (round(nr * 255), round(ng * 255), round(nb * 255))
+class Paint:
+    """The SnR colour used for the mod's painted parts."""
+
+    def __init__(self, name):
+        if name not in SNR_PALETTE:
+            raise SystemExit(f"unknown SnR colour: {name} "
+                             f"(pick one of: {', '.join(SNR_PALETTE)})")
+        self.name = name
+        self.h, self.s, self.l = PALETTE_HSL[name]
+        self.mean_l = None  # mean lightness of the paint family, pass 1
+
+    def recolour(self, r, g, b):
+        _h, l, _s = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)
+        new_l = min(0.97, max(0.02, self.l * (l / self.mean_l)))
+        nr, ng, nb = colorsys.hls_to_rgb(self.h / 360, new_l, self.s)
+        return (round(nr * 255), round(ng * 255), round(nb * 255))
 
 
 def nearest_palette(h, s, lightness):
@@ -102,9 +118,9 @@ def nearest_palette(h, s, lightness):
     return best
 
 
-def recolour_pixel(r, g, b):
+def recolour_pixel(r, g, b, paint):
     if is_red_paint(r, g, b):
-        return recolour_red(r, g, b)
+        return paint.recolour(r, g, b)
     h, l, s = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)
     ph, ps = nearest_palette(h * 360, s, l)
     nr, ng, nb = colorsys.hls_to_rgb(ph / 360, l, ps)
@@ -112,6 +128,14 @@ def recolour_pixel(r, g, b):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--paint-colour", default="red",
+                        help="SnR colour for the painted parts")
+    parser.add_argument("--out-dir", default=DEFAULT_DST_ROOT,
+                        help="where to write the recoloured textures")
+    args = parser.parse_args()
+    paint = Paint(args.paint_colour)
+    dst_root = args.out_dir
     sources = []
     for root, _dirs, files in os.walk(os.path.join(SRC_ROOT, "block")):
         for f in sorted(files):
@@ -121,9 +145,21 @@ def main():
             if rel.startswith(SKIP_PREFIXES):
                 continue
             sources.append(rel)
+    # Pass 1: mean lightness of the paint family, so the paint rule can
+    # scale shading around the target colour's own lightness.
+    total_l, count = 0.0, 0
+    for rel in sources:
+        im = Image.open(os.path.join(SRC_ROOT, rel)).convert("RGBA")
+        for r, g, b, a in im.getdata():
+            if a > 10 and is_red_paint(r, g, b):
+                _h, l, _s = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)
+                total_l += l
+                count += 1
+    paint.mean_l = total_l / max(count, 1)
+    print(f"paint: {paint.name} (mean paint lightness {paint.mean_l:.3f})")
     for rel in sources:
         src = os.path.join(SRC_ROOT, rel)
-        dst = os.path.join(DST_ROOT, rel)
+        dst = os.path.join(dst_root, rel)
         im = Image.open(src).convert("RGBA")
         px = im.load()
         recoloured = 0
@@ -131,14 +167,14 @@ def main():
             for x in range(im.width):
                 r, g, b, a = px[x, y]
                 if a > 10:
-                    nr, ng, nb = recolour_pixel(r, g, b)
+                    nr, ng, nb = recolour_pixel(r, g, b, paint)
                     if (nr, ng, nb) != (r, g, b):
                         px[x, y] = (nr, ng, nb, a)
                         recoloured += 1
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         im.save(dst)
         print(f"{rel}: {recoloured} px recoloured")
-    print(f"{len(sources)} textures written to {DST_ROOT}")
+    print(f"{len(sources)} textures written to {dst_root}")
 
 
 if __name__ == "__main__":

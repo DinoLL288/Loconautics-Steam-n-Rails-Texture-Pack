@@ -24,10 +24,26 @@ palette below.
 Left alone on purpose: Cerisene (it's a fluid, not paint), the rat
 easter egg, GUI art, particles, items and the conductor's hat.
 
+## Colour variants
+
+The pack ships in red by default, but the painted parts can be any
+SnR Locometal colour. Rebuild it with:
+
+```sh
+python3 scripts/recolour.py --paint-colour light_blue
+```
+
+That regenerates the pack in light blue (`--paint-colour` takes any
+colour from the palette table above). The light blue variant is also
+attached to the [v0.2 release](https://github.com/DinoLL288/Loconautics-Steam-n-Rails-Texture-Pack/releases/tag/v0.2)
+as `Loconautics-Steam-n-Rails-Light-Blue-v0.2.zip` — just drop it in
+`resourcepacks/` like the red one. Everything except the paint colour
+is identical between variants.
+
 ## Changelog
 
 - v0.2 — all colours: every block texture mapped to the SnR palette,
-  not just the red paint.
+  not just the red paint. Light blue variant added.
 - v0.1 — red paint only (21 textures).
 
 ## Install
