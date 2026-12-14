@@ -12,7 +12,7 @@ green and amber trim stays amber. Steel becomes SnR greys, brass
 becomes ochrum, and every other colour lands on its closest match in
 the 31-colour SnR palette below.
 
-## What changes (v0.3)
+## What changes (v0.4)
 
 79 block textures — everything the mod draws in the world:
 
@@ -32,12 +32,16 @@ The pack ships in red by default, but if your train is built from SnR
 blue parts, use the blue variant instead: the painted parts are SnR
 blue (`#486682`) — the same blue as a SnR blue boiler — and everything
 else maps like-for-like exactly as above. It's attached to the
-[v0.3 release](https://github.com/DinoLL288/Loconautics-Steam-n-Rails-Texture-Pack/releases/tag/v0.3)
-as `Loconautics-Steam-n-Rails-Blue-v0.3.zip`. Any other paint colour can
+[v0.3 release](https://github.com/DinoLL288/Loconautics-Steam-n-Rails-Texture-Pack/releases/tag/v0.4)
+as `Loconautics-Steam-n-Rails-Blue-v0.4.zip`. Any other paint colour can
 be built with `python3 scripts/recolour.py --paint-colour <colour>`.
 
 ## Changelog
 
+- v0.4 — the paint actually lands on the SnR colour now: the paint's
+  lightness is shifted so its mean matches the SnR colour's own mean,
+  so the boiler is visibly SnR red (v0.3's rule was too timid — the
+  mean only moved 16 steps from the original maroon).
 - v0.3 — like-for-like: every colour now maps to its own SnR colour
   (blue to blue, green to green), never across families. Blue variant
   added, in SnR blue to match a SnR blue boiler.

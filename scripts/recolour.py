@@ -9,8 +9,10 @@ Method: every pixel of every block texture is moved to the Steam 'n'
 Rails Locometal colour of the SAME colour, keeping the pixel's own
 lightness so shading, rivets and panel lines survive:
 
-- Red paint goes to SnR red (#913c43) — the mod's signature paint. The
-  paint's lightness is scaled around SnR red's own lightness.
+- Paint goes to the SnR paint colour (default red #913c43). The paint's
+  lightness is shifted so its mean lands on the SnR colour's own mean
+  lightness, keeping the family's own spread — so the result reads as
+  the SnR colour, not just a tint of the original maroon.
 - Every other colour snaps to the nearest SnR palette colour in its own
   hue family — blue to blue, green to green, yellow to yellow, and so on.
   A colour never crosses families: a green button stays green, an amber
@@ -70,19 +72,20 @@ GREYS = ["black", "scorchia", "netherite", "gray", "tuff",
          "light_gray", "diorite", "limestone", "white"]
 
 # The paint colour defaults to SnR red. Its hue and saturation are applied
-# flat, and its lightness is the anchor: a pixel's lightness is scaled by
-# (target lightness / family's mean lightness), so the paint keeps its
-# shading while sitting at the target's brightness.
+# flat, and its lightness is shifted so the family's mean lightness lands
+# on the target colour's mean lightness (measured from the SnR riveted
+# texture), keeping the family's own spread.
 
 # Block textures that are not paint: a fluid and an easter egg.
 SKIP_PREFIXES = ("block/cerisene/", "block/important/")
 
 
 def is_red_paint(r, g, b):
-    # The mod's maroon paint spans hue 330-358. Keep the rule tight (340+
-    # or 0-5) so amber/orange trim at hue 10-30 is not dragged into red.
+    # The mod's maroon paint spans hue 330-358. Catch all of it (330+),
+    # but not the amber/orange trim at hue 10-30, which belongs to the
+    # orange family.
     h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
-    return (h * 360 >= 340 or h * 360 <= 5) and s > 0.25 and v > 0.05
+    return (h * 360 >= 330 or h * 360 <= 8) and s > 0.25 and v > 0.05
 
 
 # Hue families: a pixel may only map to a SnR colour in its own family,
@@ -111,13 +114,29 @@ class Paint:
                              f"(pick one of: {', '.join(SNR_PALETTE)})")
         self.name = name
         self.h, self.s, self.l = PALETTE_HSL[name]
-        self.mean_l = None  # mean lightness of the paint family, pass 1
+        # Mean lightness of the paint family (pass 1) and of the target
+        # SnR colour's riveted texture; the paint is shifted so the means
+        # line up.
+        self.fam_mean_l = None
+        self.tgt_mean_l = target_mean_lightness(name)
 
     def recolour(self, r, g, b):
         _h, l, _s = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)
-        new_l = min(0.97, max(0.02, self.l * (l / self.mean_l)))
+        new_l = self.tgt_mean_l + (l - self.fam_mean_l)
+        new_l = min(0.97, max(0.02, new_l))
         nr, ng, nb = colorsys.hls_to_rgb(self.h / 360, new_l, self.s)
         return (round(nr * 255), round(ng * 255), round(nb * 255))
+
+
+def target_mean_lightness(name):
+    """Mean lightness of the SnR colour's riveted texture."""
+    path = os.path.join(PACK_ROOT, "..", "research", "snr",
+                        "assets", "railways", "textures", "block",
+                        "palettes", name, "riveted.png")
+    im = Image.open(path).convert("RGBA")
+    ls = [colorsys.rgb_to_hls(r / 255, g / 255, b / 255)[1]
+          for r, g, b, a in im.getdata() if a > 10]
+    return sum(ls) / max(len(ls), 1)
 
 
 def nearest_palette(h, s, lightness):
@@ -175,8 +194,8 @@ def main():
             if rel.startswith(SKIP_PREFIXES):
                 continue
             sources.append(rel)
-    # Pass 1: mean lightness of the paint family, so the paint rule can
-    # scale shading around the target colour's own lightness.
+    # Pass 1: mean lightness of the paint family, for the mean-shift paint
+    # mapping.
     total_l, count = 0.0, 0
     for rel in sources:
         im = Image.open(os.path.join(SRC_ROOT, rel)).convert("RGBA")
@@ -185,8 +204,9 @@ def main():
                 _h, l, _s = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)
                 total_l += l
                 count += 1
-    paint.mean_l = total_l / max(count, 1)
-    print(f"paint: {paint.name} (mean paint lightness {paint.mean_l:.3f})")
+    paint.fam_mean_l = total_l / max(count, 1)
+    print(f"paint: {paint.name} (family mean lightness "
+          f"{paint.fam_mean_l:.3f} -> target {paint.tgt_mean_l:.3f})")
     for rel in sources:
         src = os.path.join(SRC_ROOT, rel)
         dst = os.path.join(dst_root, rel)
