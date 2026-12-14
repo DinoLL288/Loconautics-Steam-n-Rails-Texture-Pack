@@ -12,6 +12,18 @@ green and amber trim stays amber. Steel becomes SnR greys, brass
 becomes ochrum, and every other colour lands on its closest match in
 the 31-colour SnR palette below.
 
+## What changes (v0.7)
+
+The firebox, safety valve and smokestack are now REPLACED too, not just
+recoloured. They have no red paint at all — they're plain dark steel —
+and SnR has no firebox to copy from, so each pixel is replaced with
+SnR's riveted metal: the grey riveted texture whose brightness is
+closest to that pixel's own brightness. The firebox's door, grate and
+gauge shapes survive (only the flat steel inside them changes), the
+smokestack and the plain safety valve get the same treatment. The brass
+safety valve keeps its red/brass recolour. Same in every colour —
+steel is steel. Built by `scripts/replace_steel.py`.
+
 ## What changes (v0.6)
 
 Same as v0.5, but now in **every SnR colour** — 32 variants, one per
@@ -47,12 +59,15 @@ The pack ships in red by default, but if your train is built from SnR
 blue parts, use the blue variant instead: the painted parts are SnR
 blue (`#486682`) — the same blue as a SnR blue boiler — and everything
 else maps like-for-like exactly as above. It's attached to the
-[v0.3 release](https://github.com/DinoLL288/Loconautics-Steam-n-Rails-Texture-Pack/releases/tag/v0.6)
+[v0.3 release](https://github.com/DinoLL288/Loconautics-Steam-n-Rails-Texture-Pack/releases/tag/v0.7)
 as `Loconautics-Steam-n-Rails-Blue-v0.5.zip`. Any other paint colour can
 be built with `python3 scripts/recolour.py --paint-colour <colour>`.
 
 ## Changelog
 
+- v0.7 — firebox, safety valve and smokestack replaced with SnR's
+  riveted steel (they're steel-only, no paint, so recolouring barely
+  changed them).
 - v0.6 — every colour: 32 variants, one zip per SnR palette colour,
   built by `scripts/build_variants.py`. The mod builds in any colour
   with `mod/build-colour.sh <colour>`.
