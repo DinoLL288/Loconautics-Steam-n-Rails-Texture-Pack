@@ -23,6 +23,7 @@ import argparse
 from collections import Counter
 import colorsys
 from io import BytesIO
+import json
 import os
 import zipfile
 from PIL import Image, ImageDraw
@@ -163,10 +164,10 @@ def planarize_cap_uvs(obj_text, atlas_size=256, single=False):
             # tile. Using the middle tile everywhere erases the connection
             # detail at the ends.
             tile = {
-                # The barrel's back state joins the firebox; keep that end
-                # seamless and retain one rim at the exposed front end.
+                # Keep the outside band at both barrel ends, including the
+                # end that joins the firebox. Middle sections stay seamless.
                 "sides_front": (208, 208),
-                "sides_back": (208, 224),
+                "sides_back": (224, 208),
                 "sides_middle": (208, 224),
             }.get(face_group)
             if single and face_group == "sides_front":
@@ -304,7 +305,7 @@ def write_planar_barrel_models(loconautics_jar):
 
 
 def replace_firebox_atlas(dst, side_texture, connected_texture,
-                          loconautics_jar):
+                          gullet_texture, loconautics_jar):
     # Each firebox connection state gets its own atlas. Loconautics' shell
     # groups share UV islands, so painting all states into one atlas makes
     # front/middle/end variants overwrite each other and leaves visible seams.
@@ -321,15 +322,17 @@ def replace_firebox_atlas(dst, side_texture, connected_texture,
         original = Image.open(source_path).convert("RGBA")
     side_texture = opaque_palette_texture(side_texture)
     connected_texture = opaque_palette_texture(connected_texture)
+    # The far cross-section is visible through the open firebox entrance.
+    # Use SnR's boiler gullet as an interior lining so the entrance stays open
+    # without showing the world through the joined end.
+    gullet_texture = opaque_palette_texture(gullet_texture)
     variant_tiles = {
-        "single": ("shell_single", (0, 0, 16, 16)),
-        # The firebox front is exposed and keeps one outer rim; its back end
-        # joins the boiler, so that state remains seamless below.
-        "front": ("shell_front", (16, 16, 32, 32)),
-        "middle": ("shell_middle", (16, 0, 32, 16)),
-        # The firebox's back end joins the boiler barrel. Use its seamless
-        # middle state there so the red shell continues across that junction.
-        "end": ("shell_back", (16, 0, 32, 16)),
+        "single": (0, 0, 16, 16),
+        # The exposed firebox end and connected boiler end both keep the
+        # outside rim. The no-edge tile is reserved for middle sections.
+        "front": (16, 16, 32, 32),
+        "middle": (16, 0, 32, 16),
+        "end": (16, 16, 32, 32),
     }
     # All firebox shell faces use one dedicated atlas tile. Per-state atlases
     # let that UV tile carry the matching CTM edge state without colliding
@@ -341,57 +344,84 @@ def replace_firebox_atlas(dst, side_texture, connected_texture,
     fallback = original.copy()
     for style in ("paneled", "framed", "plated", "ribbed", "slatted"):
         coords = []
+        positions = []
         current_group = ""
         groups = {}
+        cap_polygons = {}
         path = ("assets/loconautics/models/block/boiler/firebox/obj/"
                 f"firebox_{style}.obj")
         source_obj = model_text(path, loconautics_jar)
+        join_outline = firebox_shell_end_outline(source_obj)
         for line in source_obj.splitlines():
-            if line.startswith("vt "):
+            if line.startswith("v "):
+                positions.append(tuple(map(float, line.split()[1:4])))
+            elif line.startswith("vt "):
                 _, u, v, *_ = line.split()
                 coords.append((float(u), float(v)))
             elif line.startswith("o "):
                 current_group = line[2:]
                 groups.setdefault(current_group, [])
             elif line.startswith("f "):
-                polygon = [coords[int(part.split("/")[1]) - 1]
-                           for part in line[2:].split()]
+                refs = [part.split("/") for part in line[2:].split()]
+                polygon = [coords[int(ref[1]) - 1] for ref in refs]
                 groups[current_group].append(polygon)
+                if current_group.startswith("shell_"):
+                    face_positions = [positions[int(ref[0]) - 1]
+                                      for ref in refs]
+                    xs = [position[0] for position in face_positions]
+                    ys = [position[1] for position in face_positions]
+                    zs = [position[2] for position in face_positions]
+                    # These broad, flat faces cap the far end of each shell
+                    # group. Their source UVs are fully transparent by
+                    # design, but at the boiler join they expose the world.
+                    if (max(zs) - min(zs) < 1e-5
+                            and max(xs) - min(xs) > 0.5
+                            and max(ys) - min(ys) > 0.5):
+                        cap_polygons.setdefault(current_group, []).append(
+                            polygon)
         remapped_obj = remap_firebox_shell_uvs(source_obj, shell_tile)
+        # The firebox shell ends at z=1 without a back face. The adjacent
+        # boiler hides most of this opening, but oblique views expose the
+        # world through the join. Back it with SnR's gullet across the shell.
+        remapped_obj = add_firebox_join_cap(remapped_obj, join_outline)
         obj_out = os.path.join(PACK_ROOT, "assets", "loconautics", "models",
                                "block", "boiler", "firebox", "obj",
                                f"firebox_{style}.obj")
         os.makedirs(os.path.dirname(obj_out), exist_ok=True)
         with open(obj_out, "w", encoding="utf-8", newline="\n") as model:
             model.write(remapped_obj)
-        for state, (shell_group, source_box) in variant_tiles.items():
+        for state, source_box in variant_tiles.items():
+            json_entry = (f"assets/loconautics/models/block/boiler/"
+                          f"firebox/red/{style}/{state}.json")
+            model_json = model_text(json_entry, loconautics_jar)
+            model_data = json.loads(model_json)
+            visibility = model_data.get("visibility", {})
             atlas = original.copy()
             shell_texture = connected_texture.crop(source_box)
             atlas.paste(shell_texture, shell_tile)
+            for group, polygons in cap_polygons.items():
+                if visibility.get(group, True):
+                    for polygon in polygons:
+                        paste_uv_region(atlas, gullet_texture, [polygon])
             # The orange fire tubes are colored Loconautics parts too; keep
             # the SnR red palette on them while leaving steel groups untouched.
             for polygon in groups.get("orange", []):
                 paste_uv_region(atlas, side_texture, [polygon])
-            atlas_path = os.path.join(texture_dir,
-                                      f"body_atlas_{state}.png")
+            atlas_path = os.path.join(
+                texture_dir, f"body_atlas_{style}_{state}.png")
             os.makedirs(os.path.dirname(atlas_path), exist_ok=True)
             atlas.save(atlas_path)
 
-            # Repoint the corresponding model JSON at its state-specific
-            # atlas. Open variants reuse the same shell state as their model.
-            for model_state in (state,):
-                json_entry = (f"assets/loconautics/models/block/boiler/"
-                              f"firebox/red/{style}/{model_state}.json")
-                model_json = model_text(json_entry, loconautics_jar)
-                model_json = model_json.replace(
-                    "firebox/red/body_atlas",
-                    f"firebox/red/body_atlas_{state}")
-                json_out = os.path.join(json_root, style,
-                                        model_state + ".json")
-                os.makedirs(os.path.dirname(json_out), exist_ok=True)
-                with open(json_out, "w", encoding="utf-8",
-                          newline="\n") as model:
-                    model.write(model_json)
+            # Different shell styles expose different OBJ groups. Give each
+            # style its own atlas so a later style cannot overwrite this one.
+            model_json = model_json.replace(
+                "firebox/red/body_atlas",
+                f"firebox/red/body_atlas_{style}_{state}")
+            json_out = os.path.join(json_root, style, state + ".json")
+            os.makedirs(os.path.dirname(json_out), exist_ok=True)
+            with open(json_out, "w", encoding="utf-8",
+                      newline="\n") as model:
+                model.write(model_json)
 
         # Keep the shared atlas textured too, for model paths that resolve
         # through Loconautics' default firebox texture rather than a joined
@@ -402,6 +432,9 @@ def replace_firebox_atlas(dst, side_texture, connected_texture,
             if group == "orange":
                 for polygon in polygons:
                     paste_uv_region(fallback, side_texture, [polygon])
+        for polygons in cap_polygons.values():
+            for polygon in polygons:
+                paste_uv_region(fallback, gullet_texture, [polygon])
         fallback.paste(side_texture.resize((16, 16), Image.Resampling.NEAREST),
                        shell_tile)
 
@@ -412,7 +445,7 @@ def replace_firebox_atlas(dst, side_texture, connected_texture,
             model_json = model_text(json_entry, loconautics_jar)
             model_json = model_json.replace(
                 "firebox/red/body_atlas",
-                f"firebox/red/body_atlas_{atlas_state}")
+                f"firebox/red/body_atlas_{style}_{atlas_state}")
             json_out = os.path.join(json_root, style,
                                     model_state + ".json")
             os.makedirs(os.path.dirname(json_out), exist_ok=True)
@@ -523,6 +556,135 @@ def remap_firebox_shell_uvs(obj_text, tile, atlas_size=256):
     return "\n".join(output) + "\n"
 
 
+def convex_hull_2d(points):
+    """Return the outer counter-clockwise outline of a 2D point set."""
+    points = sorted(set(points))
+    if len(points) <= 2:
+        return points
+
+    def cross(o, a, b):
+        return ((a[0] - o[0]) * (b[1] - o[1])
+                - (a[1] - o[1]) * (b[0] - o[0]))
+
+    lower = []
+    for point in points:
+        while len(lower) >= 2 and cross(lower[-2], lower[-1], point) <= 0:
+            lower.pop()
+        lower.append(point)
+    upper = []
+    for point in reversed(points):
+        while len(upper) >= 2 and cross(upper[-2], upper[-1], point) <= 0:
+            upper.pop()
+        upper.append(point)
+    return lower[:-1] + upper[:-1]
+
+
+def firebox_shell_end_outline(obj_text):
+    """Read the entire firebox shell boundary at the open boiler-facing end."""
+    positions = []
+    group = ""
+    shell_end_vertices = set()
+    for line in obj_text.splitlines():
+        if line.startswith("v "):
+            positions.append(tuple(map(float, line.split()[1:4])))
+        elif line.startswith("o "):
+            group = line[2:]
+        elif line.startswith("f ") and group.startswith("shell_"):
+            refs = [int(ref.split("/")[0]) for ref in line[2:].split()]
+            shell_end_vertices.update(
+                index for index in refs
+                if abs(positions[index - 1][2] - 1) < 1e-6)
+    outline = convex_hull_2d(
+        [positions[index - 1][:2] for index in shell_end_vertices])
+    if len(outline) < 3:
+        raise ValueError("could not find the firebox shell's open end outline")
+    return outline
+
+
+def add_firebox_join_cap(obj_text, outline, atlas_size=256, z=1.001):
+    """Add a two-sided boiler end disk to each switchable shell group."""
+    lines = obj_text.splitlines()
+    positions = [tuple(map(float, line.split()[1:4]))
+                 for line in lines if line.startswith("v ")]
+    texcoords = [line for line in lines if line.startswith("vt ")]
+    vertex_start = len(positions) + 1
+    uv_start = len(texcoords) + 1
+    center_x = sum(point[0] for point in outline) / len(outline)
+    center_y = sum(point[1] for point in outline) / len(outline)
+    x0, x1 = min(point[0] for point in outline), max(
+        point[0] for point in outline)
+    y0, y1 = min(point[1] for point in outline), max(
+        point[1] for point in outline)
+    # This is the original firebox end-face UV island, which the pack paints
+    # with the SnR gullet texture in every state-specific atlas.
+    u0, u1 = 69 / 256, 93 / 256
+    v0, v1 = 183 / 256, 162 / 256
+
+    cap_points = [(center_x, center_y)] + outline
+    layer_count = 2
+    new_vertices = []
+    new_uvs = []
+    vertices_per_layer = len(cap_points)
+    for layer in range(layer_count):
+        layer_z = z + layer * 0.001
+        for x, y in cap_points:
+            new_vertices.append(f"v {x:.8f} {y:.8f} {layer_z:.8f}")
+            local_x = (x - x0) / (x1 - x0)
+            local_y = (y - y0) / (y1 - y0)
+            u = u0 + local_x * (u1 - u0)
+            v = v0 + local_y * (v1 - v0)
+            new_uvs.append(f"vt {u:.8f} {v:.8f}")
+
+    front_vertex = vertex_start
+    front_uv = uv_start
+    front_hull_vertices = [front_vertex + index + 1
+                           for index in range(len(outline))]
+    front_hull_uvs = [front_uv + index + 1
+                      for index in range(len(outline))]
+    back_vertex = vertex_start + vertices_per_layer
+    back_uv = uv_start + vertices_per_layer
+    back_hull_vertices = [back_vertex + index + 1
+                          for index in range(len(outline))]
+    back_hull_uvs = [back_uv + index + 1
+                     for index in range(len(outline))]
+    cap_faces = []
+    for index in range(len(outline)):
+        next_index = (index + 1) % len(outline)
+        front_face = (f"f {front_vertex}/{front_uv} "
+                      f"{front_hull_vertices[index]}/{front_hull_uvs[index]} "
+                      f"{front_hull_vertices[next_index]}/{front_hull_uvs[next_index]}")
+        # A second, closely-spaced reverse-wound copy makes the cap visible
+        # from both inside and outside even if the OBJ renderer culls backs.
+        reverse_face = (f"f {back_vertex}/{back_uv} "
+                        f"{back_hull_vertices[next_index]}/{back_hull_uvs[next_index]} "
+                        f"{back_hull_vertices[index]}/{back_hull_uvs[index]}")
+        cap_faces.extend((front_face, reverse_face))
+
+    shell_groups = {line[2:] for line in lines
+                    if line.startswith("o shell_")}
+    if not shell_groups:
+        raise ValueError("firebox OBJ has no shell groups for the join cap")
+    output = []
+    inserted = False
+    current_group = ""
+    for line in lines:
+        if line.startswith("o ") and not inserted:
+            output.extend(new_vertices)
+            output.extend(new_uvs)
+            inserted = True
+        if line.startswith("o "):
+            if current_group in shell_groups:
+                output.extend(cap_faces)
+            current_group = line[2:]
+        output.append(line)
+    if not inserted:
+        output.extend(new_vertices)
+        output.extend(new_uvs)
+    if current_group in shell_groups:
+        output.extend(cap_faces)
+    return "\n".join(output) + "\n"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--paint-colour", default="red",
@@ -594,7 +756,7 @@ def main():
                                    "textures", "block", "boiler", "firebox",
                                    "red", "body_atlas.png")
     replace_firebox_atlas(firebox_dst, side_texture, connected_texture,
-                          args.loconautics_jar)
+                          gullet, args.loconautics_jar)
     print(f"replaced barrel and firebox atlases with SnR {colour} textures")
 
 

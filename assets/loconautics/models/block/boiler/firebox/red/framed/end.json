@@ -5,8 +5,8 @@
     "automatic_culling": false,
     "render_type": "minecraft:cutout",
     "textures": {
-        "0": "loconautics:block/boiler/firebox/red/body_atlas_end",
-        "particle": "loconautics:block/boiler/firebox/red/body_atlas_end"
+        "0": "loconautics:block/boiler/firebox/red/body_atlas_framed_end",
+        "particle": "loconautics:block/boiler/firebox/red/body_atlas_framed_end"
     },
     "visibility": {"frame_front": false, "front_antithing": false, "shell_single": false, "shell_middle": false}
 }
