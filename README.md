@@ -12,19 +12,15 @@ green and amber trim stays amber. Steel becomes SnR greys, brass
 becomes ochrum, and every other colour lands on its closest match in
 the 31-colour SnR palette below.
 
-## What changes (v0.8) — every colour in ONE pack and ONE mod
+## What changes (v0.8) — every colour in one pack
 
 No more one zip per colour. Loconautics palette-swaps its red textures
 to **every colour by itself** — it reads the red source and maps it to
-each colour's own shade ramp when the game loads. So this pack (and the
-mod) only ever ships the **red** version, and the game makes all 16 dye
-colours plus industrial, andesite, brass, copper and zinc from it. One
-zip, one jar, every colour — including the blue boiler, the blue
-dashboard, the blue combustion engine, the blue analog controller, the
-blue buffer and the blue conductor's hat. The 32 separate colour
-variants from v0.6/v0.7 are gone; they were fighting the mod's own
-system (the game never loads a blue atlas file — it generates the blue
-sprite from the red one).
+each colour's own shade ramp when the game loads. So this pack only ships
+the **red** boiler and firebox palette sources, and the game makes all 16
+dye colours plus industrial, andesite, brass, copper and zinc from them.
+The 32 separate colour variants from v0.6/v0.7 are gone; their presence
+prevented the game from generating the recoloured sprites.
 
 ## What changes (v0.7)
 
@@ -40,13 +36,13 @@ steel is steel. Built by `scripts/replace_steel.py`.
 
 ## What changes (v0.5)
 
-79 block textures — everything the mod draws in the world:
+79 block textures — everything Loconautics draws in the world:
 
 - **Boiler barrel: REPLACED, not recoloured.** The barrel now wears
   Steam 'n' Rails' actual boiler textures — SnR's smokebox door on the
   ends and SnR's boiler_side panels on the barrel — instead of
   Loconautics' atlas with its colours changed. Same 112x176 atlas
-  layout, so the mod's models work unchanged.
+  layout, so Loconautics' models work unchanged.
 - Red paint (combustion engine, dashboard, analog controller, buffer,
   brakes, ball, cab controls) → SnR red
 - Blue parts (ball, control buttons, glass, fluid tanks) → SnR blue
@@ -55,36 +51,14 @@ steel is steel. Built by `scripts/replace_steel.py`.
 - Steel, iron and grey metal → SnR greys (gray, light gray, tuff, diorite…)
 
 Left alone on purpose: Cerisene (it's a fluid, not paint), the rat
-easter egg, GUI art and particles. The conductor's hat and goggles are
-in: the hat is palette-swapped to all 16 colours, so it gets the SnR
-red treatment too.
-
-## The mod
-
-`mod/` is a NeoForge 1.21.1 mod (id `loconautics_snr`) that ships the
-same textures as the pack, so it loads automatically — no enabling a
-pack. It declares a dependency on `loconautics` with
-`ordering="AFTER"`, so its textures win over Loconautics' own. One jar,
-every colour (same palette-swap system as the pack). Build it on a
-machine where Gradle can run:
-
-```sh
-cd mod && ./gradlew build
-```
-
-The jar lands at `mod/build/libs/loconautics-snr-0.8.jar` — drop it in
-`.minecraft/mods/` next to Loconautics.
-
-In VS Code, open the repo folder and press **Ctrl+Shift+B** — that runs the default build task (`.vscode/tasks.json`, `./gradlew build` in `mod/`; on Windows it uses `gradlew.bat`). A clean build is also there as "Clean build mod" via Terminal → Run Build Task. The build needs **Java 21**: the task runs `scripts/build-mod.sh` (or `.bat` on Windows), which finds a Java 21 install first — Gradle 8.8 cannot run on Java 25 ("Unsupported class file major version 69" means your default Java is 25). If no Java 21 is found it tells you to install it, e.g. `sudo apt install openjdk-21-jdk`, or set `JAVA_HOME` to one.
+easter egg, GUI art, particles, the conductor's hat and goggles.
 
 ## Changelog
 
-- v0.8 — every colour in ONE pack and ONE mod: the 32 colour variants
-  are gone. Loconautics palette-swaps its red textures to all 16 dye
-  colours (plus industrial, andesite, brass, copper, zinc for the
-  boiler) by itself, so the pack/mod only ships the red version and
-  the game makes every colour from it. Conductor's hat and goggles
-  added too (the hat is palette-swapped).
+- v0.8 — one pack for every colour: the 32 colour variants are gone.
+  Loconautics palette-swaps its red textures to all 16 dye colours
+  (plus industrial, andesite, brass, copper and zinc for the boiler)
+  by itself, so the pack only ships the red source textures.
 - v0.7 — firebox, safety valve and smokestack replaced with SnR's
   riveted steel (they're steel-only, no paint, so recolouring barely
   changed them).
@@ -114,8 +88,6 @@ In VS Code, open the repo folder and press **Ctrl+Shift+B** — that runs the de
 2. Drop the pack folder or its `.zip` into `resourcepacks/`, then enable
    **Loconautics — Steam 'n' Rails Colours** in Options → Resource Packs,
    above any other pack that touches Loconautics.
-3. Or use the mod instead of the pack: drop `loconautics-snr-0.8.jar`
-   into `.minecraft/mods/` next to Loconautics — nothing to enable.
 
 ## Rebuilding the textures
 
@@ -127,6 +99,17 @@ changing the mapping:
 ```sh
 python3 scripts/recolour.py
 ```
+
+Build the distributable resource-pack zip from the current files with:
+
+```sh
+python3 scripts/build-pack.py
+```
+
+The zip intentionally contains only the red boiler barrel and firebox
+palette sources. Loconautics generates the other colours at load time; if
+their individual colour textures are present in this pack, it treats them
+as overrides and skips generating the recoloured versions.
 
 ## The Steam 'n' Rails palette
 

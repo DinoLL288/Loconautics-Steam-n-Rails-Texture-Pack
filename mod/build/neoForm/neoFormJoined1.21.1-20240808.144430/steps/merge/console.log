@@ -1,8 +1,0 @@
-JVM Args:          
-Run Args:          "--client", "/home/DinoLL288/Documents/GitHub/Loconautics-Steam-n-Rails-Texture-Pack/mod/build/neoForm/neoFormJoined1.21.1-20240808.144430/steps/stripClient/output.jar", "--server", "/home/DinoLL288/Documents/GitHub/Loconautics-Steam-n-Rails-Texture-Pack/mod/build/neoForm/neoFormJoined1.21.1-20240808.144430/steps/stripServer/output.jar", "--ann", "1.21.1", "--output", "/home/DinoLL288/Documents/GitHub/Loconautics-Steam-n-Rails-Texture-Pack/mod/build/neoForm/neoFormJoined1.21.1-20240808.144430/steps/merge/output.jar", "--inject", "false"
-JVM:               /home/DinoLL288/.gradle/jdks/eclipse_adoptium-21-amd64-linux.2/bin/java
-Classpath:         /home/DinoLL288/.gradle/caches/modules-2/files-2.1/net.neoforged/mergetool/2.0.3/85c096b0155715275f84922d41462484c9a0285c/mergetool-2.0.3-fatjar.jar
-Working Dir:       /home/DinoLL288/Documents/GitHub/Loconautics-Steam-n-Rails-Texture-Pack/mod/build/neoForm/neoFormJoined1.21.1-20240808.144430/steps/merge
-Main Class:        net.neoforged.mergetool.ConsoleMerger
-Program log file:  /home/DinoLL288/Documents/GitHub/Loconautics-Steam-n-Rails-Texture-Pack/mod/build/neoForm/neoFormJoined1.21.1-20240808.144430/steps/merge/log.log
-Output file:       /home/DinoLL288/Documents/GitHub/Loconautics-Steam-n-Rails-Texture-Pack/mod/build/neoForm/neoFormJoined1.21.1-20240808.144430/steps/merge/output.jar
