@@ -16,33 +16,29 @@ the 31-colour SnR palette below.
 
 No more one zip per colour. Loconautics palette-swaps its red textures
 to **every colour by itself** — it reads the red source and maps it to
-each colour's own shade ramp when the game loads. So this pack only ships
-the **red** boiler and firebox palette sources, and the game makes all 16
+each colour's shade ramp when the game loads. The pack supplies
+Steam 'n' Rails shade ramps for the dye colours and special metals, so the
+generated variants use the SnR palette too. It only ships the **red**
+boiler and firebox palette sources, and the game makes all 16
 dye colours plus industrial, andesite, brass, copper and zinc from them.
 The 32 separate colour variants from v0.6/v0.7 are gone; their presence
 prevented the game from generating the recoloured sprites.
 
-## What changes (v0.7)
+## Firebox textures
 
-The firebox, safety valve and smokestack are now REPLACED too, not just
-recoloured. They have no red paint at all — they're plain dark steel —
-and SnR has no firebox to copy from, so each pixel is replaced with
-SnR's riveted metal: the grey riveted texture whose brightness is
-closest to that pixel's own brightness. The firebox's door, grate and
-gauge shapes survive (only the flat steel inside them changes), the
-smokestack and the plain safety valve get the same treatment. The brass
-safety valve keeps its red/brass recolour. Same in every colour —
-steel is steel. Built by `scripts/replace_steel.py`.
+The colored firebox shell uses SnR's connected boiler-side texture, so
+it stays red and can palette-swap to the other Loconautics colors. Its
+frame and back use SnR's gray riveted steel. The firebox geometry and
+door details remain Loconautics' own.
 
 ## What changes (v0.5)
 
 79 block textures — everything Loconautics draws in the world:
 
 - **Boiler barrel: REPLACED, not recoloured.** The barrel now wears
-  Steam 'n' Rails' actual boiler textures — SnR's smokebox door on the
-  ends and SnR's boiler_side panels on the barrel — instead of
-  Loconautics' atlas with its colours changed. Same 112x176 atlas
-  layout, so Loconautics' models work unchanged.
+  Steam 'n' Rails' actual boiler textures — SnR's boiler gullet end
+  pattern and connected boiler-side panels — baked to
+  Loconautics' model UVs.
 - Red paint (combustion engine, dashboard, analog controller, buffer,
   brakes, ball, cab controls) → SnR red
 - Blue parts (ball, control buttons, glass, fluid tanks) → SnR blue
@@ -59,9 +55,8 @@ easter egg, GUI art, particles, the conductor's hat and goggles.
   Loconautics palette-swaps its red textures to all 16 dye colours
   (plus industrial, andesite, brass, copper and zinc for the boiler)
   by itself, so the pack only ships the red source textures.
-- v0.7 — firebox, safety valve and smokestack replaced with SnR's
-  riveted steel (they're steel-only, no paint, so recolouring barely
-  changed them).
+- v0.7 — firebox steel regions use SnR riveted metal; the colored shell
+  now uses the connected boiler-side texture.
 - v0.6 — every colour: 32 variants, one zip per SnR palette colour.
   (Removed in v0.8 — the game generates the colours itself.)
 - v0.5 — boiler texture REPLACED with SnR's real boiler textures

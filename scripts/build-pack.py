@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build the distributable resource-pack zip from the checked-in files."""
 from pathlib import Path
+import json
 import zipfile
 
 
@@ -10,6 +11,16 @@ PALETTE_DIRS = (
     ROOT / "assets/loconautics/textures/block/boiler/barrel",
     ROOT / "assets/loconautics/textures/block/boiler/firebox",
 )
+PALETTE_FILES = {
+    ROOT / "assets/loconautics/palette_swap/colors/dye.json": {
+        "black", "blue", "brown", "cyan", "gray", "green", "light_blue",
+        "light_gray", "lime", "magenta", "orange", "pink", "purple", "red",
+        "white", "yellow",
+    },
+    ROOT / "assets/loconautics/palette_swap/colors/extra.json": {
+        "industrial", "andesite", "brass", "copper", "zinc",
+    },
+}
 
 
 def main():
@@ -21,6 +32,17 @@ def main():
                 f"{parent.relative_to(ROOT)} contains generated palette "
                 f"textures that prevent Loconautics palette swaps: "
                 f"{', '.join(unexpected)}"
+            )
+
+    for path, required_colors in PALETTE_FILES.items():
+        if not path.is_file():
+            raise SystemExit(f"missing Steam 'n' Rails palette ramps: {path}")
+        colors = json.loads(path.read_text(encoding="utf-8")).get("colors", {})
+        missing = required_colors - colors.keys()
+        if missing:
+            raise SystemExit(
+                f"{path.relative_to(ROOT)} is missing color ramps: "
+                f"{', '.join(sorted(missing))}"
             )
 
     files = [ROOT / "pack.mcmeta", ROOT / "pack.png", ROOT / "README.md"]
