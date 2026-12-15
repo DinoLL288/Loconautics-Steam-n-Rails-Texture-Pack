@@ -1,0 +1,29 @@
+{
+  "tasks": [
+    {
+      "args": ["build"],
+      "command": "./gradlew",
+      "detail": "Runs ./gradlew build in mod/ — builds the NeoForge mod jar.",
+      "group": {"isDefault": true, "kind": "build"},
+      "label": "Build mod",
+      "options": {"cwd": "${workspaceFolder}/mod"},
+      "presentation": {"clear": true, "panel": "shared", "reveal": "always"},
+      "problemMatcher": "$gradle",
+      "type": "shell",
+      "windows": {"args": ["build"], "command": "gradlew.bat"}
+    },
+    {
+      "args": ["clean", "build"],
+      "command": "./gradlew",
+      "detail": "Runs ./gradlew clean build in mod/ — wipes the last build first.",
+      "group": "build",
+      "label": "Clean build mod",
+      "options": {"cwd": "${workspaceFolder}/mod"},
+      "presentation": {"clear": true, "panel": "shared", "reveal": "always"},
+      "problemMatcher": "$gradle",
+      "type": "shell",
+      "windows": {"args": ["clean", "build"], "command": "gradlew.bat"}
+    }
+  ],
+  "version": "2.0.0"
+}
