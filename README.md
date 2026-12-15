@@ -75,6 +75,8 @@ cd mod && ./gradlew build
 The jar lands at `mod/build/libs/loconautics-snr-0.8.jar` — drop it in
 `.minecraft/mods/` next to Loconautics.
 
+In VS Code, open the repo folder and press **Ctrl+Shift+B** — that runs the default build task (`.vscode/tasks.json`, `./gradlew build` in `mod/`; on Windows it uses `gradlew.bat`). A clean build is also there as "Clean build mod" via Terminal → Run Build Task.
+
 ## Changelog
 
 - v0.8 — every colour in ONE pack and ONE mod: the 32 colour variants
