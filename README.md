@@ -75,7 +75,7 @@ cd mod && ./gradlew build
 The jar lands at `mod/build/libs/loconautics-snr-0.8.jar` — drop it in
 `.minecraft/mods/` next to Loconautics.
 
-In VS Code, open the repo folder and press **Ctrl+Shift+B** — that runs the default build task (`.vscode/tasks.json`, `./gradlew build` in `mod/`; on Windows it uses `gradlew.bat`). A clean build is also there as "Clean build mod" via Terminal → Run Build Task.
+In VS Code, open the repo folder and press **Ctrl+Shift+B** — that runs the default build task (`.vscode/tasks.json`, `./gradlew build` in `mod/`; on Windows it uses `gradlew.bat`). A clean build is also there as "Clean build mod" via Terminal → Run Build Task. The build needs **Java 21**: the task runs `scripts/build-mod.sh` (or `.bat` on Windows), which finds a Java 21 install first — Gradle 8.8 cannot run on Java 25 ("Unsupported class file major version 69" means your default Java is 25). If no Java 21 is found it tells you to install it, e.g. `sudo apt install openjdk-21-jdk`, or set `JAVA_HOME` to one.
 
 ## Changelog
 
